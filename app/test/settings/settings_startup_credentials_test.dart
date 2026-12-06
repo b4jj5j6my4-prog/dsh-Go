@@ -42,30 +42,34 @@ void main() {
       addTearDown(() {
         container.dispose();
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_secure, null);
-        debugDefaultTargetPlatformOverride = null;
         StartupTrace.limit = originalLimit;
         StartupTrace.reset();
       });
 
-      container.read(settingsProvider);
-      for (var i = 0; i < 20 && !container.read(settingsProvider).loaded; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      final settings = container.read(settingsProvider);
-      expect(settings.loaded, isTrue);
-      expect(settings.themeMode, ThemeMode.dark);
-      expect(settings.apiKey, stalled == 'read' || stalled == 'both' ? '' : 'synthetic-existing-key');
-      expect(settings.customProviderIds, stalled == 'readAll' || stalled == 'both' ? isEmpty : {'custom'});
-      expect(calls, ['read', 'readAll']);
+      try {
+        container.read(settingsProvider);
+        for (var i = 0; i < 20 && !container.read(settingsProvider).loaded; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        final settings = container.read(settingsProvider);
+        expect(settings.loaded, isTrue);
+        expect(settings.themeMode, ThemeMode.dark);
+        expect(settings.apiKey, stalled == 'read' || stalled == 'both' ? '' : 'synthetic-existing-key');
+        expect(settings.customProviderIds, stalled == 'readAll' || stalled == 'both' ? isEmpty : {'custom'});
+        expect(calls, ['read', 'readAll']);
 
-      // Timed-out native replies must not overwrite credentials entered later.
-      await container.read(settingsProvider.notifier).setApiKey('synthetic-new-key');
-      for (final entry in pending.entries) {
-        entry.value.complete(entry.key == 'read' ? 'synthetic-late-key' : <String, String>{});
+        // Timed-out native replies must not overwrite credentials entered later.
+        await container.read(settingsProvider.notifier).setApiKey('synthetic-new-key');
+        for (final entry in pending.entries) {
+          entry.value.complete(entry.key == 'read' ? 'synthetic-late-key' : <String, String>{});
+        }
+        await tester.pump();
+        expect(container.read(settingsProvider).apiKey, 'synthetic-new-key');
+        expect(container.read(settingsProvider).loaded, isTrue);
+      } finally {
+        // Flutter checks platform overrides before addTearDown callbacks run.
+        debugDefaultTargetPlatformOverride = null;
       }
-      await tester.pump();
-      expect(container.read(settingsProvider).apiKey, 'synthetic-new-key');
-      expect(container.read(settingsProvider).loaded, isTrue);
     });
   }
 }
