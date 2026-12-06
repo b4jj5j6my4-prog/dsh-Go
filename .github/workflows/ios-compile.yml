@@ -175,6 +175,10 @@ jobs:
       - name: Apply the startup fix
         run: |
           cp startup-fix/app/lib/state/settings_state.dart app/lib/state/settings_state.dart
+          cp startup-fix/app/lib/main.dart app/lib/main.dart
+          cp startup-fix/app/lib/launch/startup_trace.dart app/lib/launch/startup_trace.dart
+          cp startup-fix/app/ios/Runner/LaunchChannel.swift app/ios/Runner/LaunchChannel.swift
+          cp startup-fix/app/test/launch/startup_trace_test.dart app/test/launch/startup_trace_test.dart
           cp startup-fix/app/test/settings/settings_startup_credentials_test.dart app/test/settings/settings_startup_credentials_test.dart
           cp startup-fix/apelin/ios-pubspec-overrides.yaml app/pubspec_overrides.yaml
 
@@ -512,7 +516,7 @@ jobs:
         working-directory: app
         run: |
           set -o pipefail
-          if ! flutter test test/settings/settings_startup_credentials_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/startup-credentials.log"; then
+          if ! flutter test test/settings/settings_startup_credentials_test.dart test/launch/startup_trace_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/startup-credentials.log"; then
             tail -n 120 "$RUNNER_TEMP/startup-credentials.log" | cut -c1-600 | sed -e 's/%/%25/g' -e 's/^/::error title=Startup credentials::/'
             exit 1
           fi

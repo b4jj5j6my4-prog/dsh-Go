@@ -164,24 +164,13 @@ class SettingsController extends Notifier<AppSettings> {
   // overwrite credentials entered after the first-run gate has moved on.
   Future<T> _startupCredential<T>(String stage, Future<T> Function() read) async {
     if (ref.read(operatingSystemProvider) != 'ios') return read();
-    StartupTrace.mark('$stage…');
-    try {
-      final value = await read().timeout(StartupTrace.limit);
-      StartupTrace.mark('$stage ok');
-      return value;
-    } catch (_) {
-      // Do not include native error text: it may contain credential data.
-      StartupTrace.mark('$stage failed or timed out');
-      rethrow;
-    }
+    return StartupTrace.observe(stage, () => read().timeout(StartupTrace.limit));
   }
 
   Future<void> _load() async {
-    StartupTrace.mark('settings preferences…');
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await StartupTrace.observe('settings preferences', SharedPreferences.getInstance);
     if (!ref.mounted) return;
-    StartupTrace.mark('settings performance…');
-    await performanceReady(ref);
+    await StartupTrace.observe('settings performance', () => performanceReady(ref));
     if (!ref.mounted) return;
     String apiKey = '';
     try {
