@@ -160,7 +160,7 @@ jobs:
         with:
           persist-credentials: false
           repository: ccch1mneyyy/dsh-Go
-          ref: main
+          ref: 792d6aea7b0ba26363efb38f715edd7f038dc987
           # The engine checks use the app assets and their own fixtures.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -498,6 +498,14 @@ jobs:
           fi
           flutter gen-l10n
 
+      - name: Test Tavern database initialization and reopen
+        if: ${{ success() && steps.prepare.outcome == 'success' }}
+        working-directory: packages/dsh_tavern
+        run: |
+          set -o pipefail
+          dart pub get
+          dart test test/tavern_engine_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/tavern-engine.log"
+
       - name: Prepare startup test fonts
         if: ${{ success() && steps.prepare.outcome == 'success' }}
         run: |
@@ -647,6 +655,20 @@ jobs:
       - name: Archive as for TestFlight, and look inside
         if: ${{ !inputs.regression_only && success() && steps.prepare.outcome == 'success' && steps.startup-test.outcome == 'success' }}
         run: bash tooling/ios/check-archive.sh
+
+      - name: Package the TrollStore app
+        if: ${{ inputs.archive_only && success() }}
+        run: bash startup-fix/apelin/package-trollstore.sh
+
+      - name: Keep the TrollStore IPA
+        if: ${{ inputs.archive_only && success() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-trollstore-ipa
+          path: ${{ runner.temp }}/DSH-Go-TrollStore.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
 
       - name: Keep the unsigned app
         if: ${{ !inputs.regression_only && success() && steps.prepare.outcome == 'success' && steps.startup-test.outcome == 'success' }}
