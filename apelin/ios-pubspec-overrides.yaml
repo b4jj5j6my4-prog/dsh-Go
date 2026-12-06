@@ -1,0 +1,6 @@
+# iOS RootHide build: use Flutter platform channels for UserDefaults.
+# 2.6.1 defaults to Objective-C native interop; startup stalls before
+# SharedPreferences.getInstance completes on the iOS 16 RootHide device.
+# 2.5.6 preserves the same UserDefaults domain and flutter. key prefix.
+dependency_overrides:
+  shared_preferences_foundation: 2.5.6

@@ -176,6 +176,7 @@ jobs:
         run: |
           cp startup-fix/app/lib/state/settings_state.dart app/lib/state/settings_state.dart
           cp startup-fix/app/test/settings/settings_startup_credentials_test.dart app/test/settings/settings_startup_credentials_test.dart
+          cp startup-fix/apelin/ios-pubspec-overrides.yaml app/pubspec_overrides.yaml
 
       # The phone runner's Rust library takes six minutes to build for its three targets, and
       # what it is built from rarely changes: kept under the hash of those inputs. With the
