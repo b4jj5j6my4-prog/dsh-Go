@@ -488,6 +488,16 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter gen-l10n
 
+      - name: Test startup credential timeouts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        working-directory: app
+        run: |
+          set -o pipefail
+          if ! flutter test test/settings/settings_startup_credentials_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/startup-credentials.log"; then
+            tail -n 20 "$RUNNER_TEMP/startup-credentials.log" | cut -c1-600 | sed -e 's/%/%25/g' -e 's/^/::error title=Startup credentials::/'
+            exit 1
+          fi
+
       # The regression runs only on this arm64 runner's simulator, so it builds only arm64.
       # Full runs, and the compile job on main, still build both simulator architectures.
       - name: Run the engine inside the app
