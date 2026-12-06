@@ -1,0 +1,15 @@
+name: iOS RootHide build input
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    uses: ./.github/workflows/ios-compile.yml
+    with:
+      archive_only: true
