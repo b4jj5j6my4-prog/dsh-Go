@@ -486,7 +486,12 @@ jobs:
         run: |
           python3 app/tool/l10n_merge.py --no-gen
           cd app
-          flutter pub get --enforce-lockfile
+          pub_args=(--enforce-lockfile)
+          if [[ -f pubspec_overrides.yaml ]]; then pub_args=(); fi
+          if ! flutter pub get "${pub_args[@]}" 2>&1 | tee "$RUNNER_TEMP/pub-get.log"; then
+            tail -n 80 "$RUNNER_TEMP/pub-get.log" | cut -c1-600 | sed -e 's/%/%25/g' -e 's/^/::error title=Dependencies::/'
+            exit 1
+          fi
           flutter gen-l10n
 
       - name: Prepare startup test fonts
