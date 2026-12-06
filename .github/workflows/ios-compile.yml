@@ -488,8 +488,21 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter gen-l10n
 
+      - name: Prepare startup test fonts
+        if: ${{ success() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          fonts="$RUNNER_TEMP/startup-test-fonts"
+          mkdir -p "$fonts"
+          for weight in Light Regular Bold; do
+            curl --fail --location --retry 2 --output "$fonts/NotoSansCJK-$weight.ttc" \
+              "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTC/NotoSansCJK-$weight.ttc"
+          done
+          echo "DSH_TEST_FONT_DIR=$fonts" >> "$GITHUB_ENV"
+
       - name: Test startup credential timeouts
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        id: startup-test
+        if: ${{ success() && steps.prepare.outcome == 'success' }}
         working-directory: app
         run: |
           set -o pipefail
@@ -622,11 +635,11 @@ jobs:
           if-no-files-found: ignore
 
       - name: Archive as for TestFlight, and look inside
-        if: ${{ !inputs.regression_only && !cancelled() && steps.prepare.outcome == 'success' }}
+        if: ${{ !inputs.regression_only && success() && steps.prepare.outcome == 'success' && steps.startup-test.outcome == 'success' }}
         run: bash tooling/ios/check-archive.sh
 
       - name: Keep the unsigned app
-        if: ${{ !inputs.regression_only && !cancelled() && steps.prepare.outcome == 'success' }}
+        if: ${{ !inputs.regression_only && success() && steps.prepare.outcome == 'success' && steps.startup-test.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ios-unsigned-ipa
