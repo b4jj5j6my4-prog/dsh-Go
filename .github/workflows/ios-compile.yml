@@ -181,6 +181,17 @@ jobs:
           cp startup-fix/app/test/launch/startup_trace_test.dart app/test/launch/startup_trace_test.dart
           cp startup-fix/app/test/settings/settings_startup_credentials_test.dart app/test/settings/settings_startup_credentials_test.dart
           cp startup-fix/apelin/ios-pubspec-overrides.yaml app/pubspec_overrides.yaml
+          for file in \
+            app/ios/Runner/RootTerminalChannel.swift \
+            app/ios/Runner/DshPlugin.swift \
+            app/ios/Runner.xcodeproj/project.pbxproj \
+            app/lib/ui/features/permission_page.dart \
+            app/lib/ui/terminal/root_terminal_page.dart \
+            app/lib/l10n/parts/root_terminal_zh.arb \
+            app/lib/l10n/parts/root_terminal_en.arb; do
+            mkdir -p "$(dirname "$file")"
+            cp "startup-fix/$file" "$file"
+          done
 
       # The phone runner's Rust library takes six minutes to build for its three targets, and
       # what it is built from rarely changes: kept under the hash of those inputs. With the

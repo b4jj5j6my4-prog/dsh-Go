@@ -1,0 +1,9 @@
+{
+  "rootTerminalTitle": "iOS 系统终端（root）",
+  "rootTerminalHint": "仅在越狱开启、配套服务运行且当前应用已授权时可用。这里直接操作手机系统；离开页面会结束终端。完全权限审批预设和 Linux 环境不会授予系统 root。",
+  "rootTerminalUnavailable": "未授权或服务不可用，请检查越狱与配套服务；应用更新后需重新授权",
+  "rootTerminalVerified": "已由服务确认：root（UID 0）",
+  "rootTerminalDisconnected": "未连接系统 root",
+  "rootTerminalConnect": "连接 root 终端",
+  "rootTerminalClose": "结束终端"
+}

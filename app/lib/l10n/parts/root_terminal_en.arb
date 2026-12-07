@@ -1,0 +1,9 @@
+{
+  "rootTerminalTitle": "iOS system terminal (root)",
+  "rootTerminalHint": "Requires an active jailbreak, the companion service, and authorization for this app. Commands affect the phone's operating system. Leaving this page ends the terminal. The Full access approval preset and Linux environment do not grant system root.",
+  "rootTerminalUnavailable": "Not authorized or service unavailable. Check the jailbreak and companion service; authorize the app again after updating it",
+  "rootTerminalVerified": "Verified by the service: root (UID 0)",
+  "rootTerminalDisconnected": "System root disconnected",
+  "rootTerminalConnect": "Connect root terminal",
+  "rootTerminalClose": "End terminal"
+}
